@@ -1,0 +1,44 @@
+framework:
+    workflows:
+        loan_approval:
+            type: 'state_machine'
+            audit_trail:
+                enabled: true
+            marking_store:
+                type: 'method'
+                property: 'status'
+            supports:
+                - App\Entity\LoanApplication
+            initial_marking: draft
+            
+            places:
+                - draft
+                - processing_score
+                - manual_review
+                - approved
+                - rejected
+
+            transitions:
+                submit:
+                    from: draft
+                    to: processing_score
+                
+                auto_approve:
+                    from: processing_score
+                    to: approved
+                
+                auto_reject:
+                    from: processing_score
+                    to: rejected
+                
+                refer_to_underwriter:
+                    from: processing_score
+                    to: manual_review
+                
+                underwriter_approve:
+                    from: manual_review
+                    to: approved
+                
+                underwriter_reject:
+                    from: manual_review
+                    to: rejected
